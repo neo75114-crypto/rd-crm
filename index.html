@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIDC RD-CRM</title>
+<link rel="stylesheet" href="style.css?v=20260928">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-title">PIDC RD-CRM</div>
+      <div class="brand-sub">研發部客戶關係管理（骨架 demo）</div>
+    </div>
+    <nav>
+      <button class="nav-item active" data-view="dashboard">統計儀表板</button>
+      <button class="nav-item" data-view="companies">企業資料管理</button>
+      <button class="nav-item" data-view="contacts">聯絡人管理</button>
+      <button class="nav-item" data-view="interactions">互動紀錄</button>
+      <button class="nav-item" data-view="cases">服務案件管理</button>
+      <button class="nav-item" data-view="audit-log">操作紀錄</button>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <header class="topbar">
+      <h1 id="view-title">統計儀表板</h1>
+      <div class="topbar-right">
+        <input id="search-box" type="text" placeholder="搜尋...">
+        <div class="topbar-user">
+          <span id="current-user-name">登入中...</span>
+          <button id="logout-btn" class="btn-logout-light" onclick="logout()">登出</button>
+        </div>
+      </div>
+    </header>
+
+    <section id="view-dashboard" class="view active">
+      <div class="stat-cards" id="stat-cards"></div>
+      <div class="dash-block">
+        <h2>開發階段漏斗</h2>
+        <div id="funnel-chart"></div>
+      </div>
+      <div class="dash-row">
+        <div class="dash-block">
+          <h2>商機熱區（主要技術 × 產業別）</h2>
+          <div id="heatmap-table"></div>
+          <p class="hint">顏色越深代表該技術 × 產業之客戶越集中，可作為技術推廣與計畫開發之熱區依據</p>
+        </div>
+        <div class="dash-block">
+          <h2>計畫別銷售總覽</h2>
+          <div id="theme-chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-companies" class="view">
+      <div class="toolbar">
+        <select id="company-filter-team"><option value="">全部執行團隊</option></select>
+        <button class="btn-icon" onclick="openSettingsModal()" title="設定區（需設權限）：可調整下拉選單內容，例如技術分類">⚙</button>
+        <button class="btn-primary" onclick="openCompanyForm()">＋ 新增企業</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th></th><th>公司名稱 / 統編</th><th>產業別</th><th>開發階段</th><th>類別標籤</th>
+            <th>主要技術</th><th>執行團隊</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="companies-body"></tbody>
+      </table>
+    </section>
+
+    <section id="view-company-detail" class="view">
+      <div id="company-detail-content"></div>
+    </section>
+
+    <section id="view-contacts" class="view">
+      <div class="toolbar">
+        <button class="btn-primary" onclick="openContactForm()">＋ 新增聯絡人</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>姓名</th><th>公司</th><th>職稱/部門</th><th>Email/電話</th>
+            <th>角色影響力</th><th>主要聯絡人</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="contacts-body"></tbody>
+      </table>
+    </section>
+
+    <section id="view-interactions" class="view">
+      <div class="toolbar">
+        <select id="interaction-filter-uploader"><option value="">全部上傳人員</option></select>
+        <button class="btn-primary" onclick="openInteractionForm()">＋ 新增互動紀錄</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>日期</th><th>公司/聯絡人</th><th>管道</th><th>聯絡事由</th>
+            <th>計畫</th><th>重點摘要</th><th>上傳人員</th><th>附件</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="interactions-body"></tbody>
+      </table>
+    </section>
+
+    <section id="view-cases" class="view">
+      <div class="toolbar">
+        <select id="case-filter-category"><option value="">全部服務類別</option></select>
+        <select id="case-filter-theme"><option value="">全部計畫</option></select>
+        <button class="btn-primary" onclick="openCaseForm()">＋ 新增服務案件</button>
+      </div>
+      <div id="cases-kanban" class="kanban"></div>
+    </section>
+
+    <section id="view-audit-log" class="view">
+      <p class="hint">記錄誰在什麼時候新增/編輯/刪除了哪筆資料，最新的排最上面。</p>
+      <table>
+        <thead>
+          <tr><th>時間</th><th>操作人</th><th>動作</th><th>對象類型</th><th>說明</th></tr>
+        </thead>
+        <tbody id="audit-log-body"></tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<div id="modal-overlay" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">新增</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="data.js?v=20260928"></script>
+<script src="mammoth.browser.min.js"></script>
+<script src="app.js?v=20260928"></script>
+</body>
+</html>

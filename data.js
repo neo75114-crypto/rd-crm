@@ -152,18 +152,28 @@ async function saveTechTaxonomy(body) {
 async function lookupTaxId(taxId) {
   taxId = (taxId || "").trim();
   if (!/^\d{8}$/.test(taxId)) return { ok: false, message: "統編需為 8 碼數字" };
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 10000);
   try {
-    const res = await fetch(`https://eip.fia.gov.tw/OAI/api/businessRegistration/${taxId}`);
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.businessNm) {
-        return { ok: true, name: data.businessNm, address: data.businessAddress, status: null, source: "財政部稅籍登記" };
-      }
+    const res = await fetch(`https://eip.fia.gov.tw/OAI/api/businessRegistration/${taxId}`, { signal: ctl.signal });
+    if (res.status === 404) return { ok: false, message: "查無資料，請自行輸入" };
+    if (!res.ok) return { ok: false, message: `財政部網站回應異常（HTTP ${res.status}），請稍後再試或自行輸入` };
+    const data = await res.json();
+    if (data && data.businessNm) {
+      return { ok: true, name: data.businessNm, address: data.businessAddress, status: null, source: "財政部稅籍登記" };
     }
+    return { ok: false, message: "查無資料，請自行輸入" };
   } catch (e) {
     console.warn("[lookupTaxId] 財政部查詢失敗", e);
+    return {
+      ok: false,
+      message: e.name === "AbortError"
+        ? "財政部網站 10 秒沒有回應，請稍後再試或自行輸入"
+        : `連不到財政部網站（${e.message}），請自行輸入`,
+    };
+  } finally {
+    clearTimeout(timer);
   }
-  return { ok: false, message: "查無資料，請自行輸入" };
 }
 
 async function listContacts(companyId) {

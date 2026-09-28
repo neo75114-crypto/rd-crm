@@ -149,7 +149,7 @@ async function saveTechTaxonomy(body) {
 
 // 統編查詢：直接呼叫財政部稅籍登記 API（有開放跨網站呼叫）。
 // 經濟部 GCIS 沒開放，網頁端無法直接呼叫，所以少了「公司狀態」欄位（2026-09-28 Nick 選定此做法）。
-async function lookupTaxId(taxId) {
+async function fetchTaxIdFromFia(taxId) {
   taxId = (taxId || "").trim();
   if (!/^\d{8}$/.test(taxId)) return { ok: false, message: "統編需為 8 碼數字" };
   const ctl = new AbortController();
@@ -164,7 +164,7 @@ async function lookupTaxId(taxId) {
     }
     return { ok: false, message: "查無資料，請自行輸入" };
   } catch (e) {
-    console.warn("[lookupTaxId] 財政部查詢失敗", e);
+    console.warn("[fetchTaxIdFromFia] 財政部查詢失敗", e);
     return {
       ok: false,
       message: e.name === "AbortError"
@@ -290,7 +290,7 @@ const ROUTES = [
     unwrap(await sb.from("audit_log").select("*").order("id", { ascending: false }).limit(200))],
   ["GET", /^\/meta$/, async () => getMeta()],
   ["PUT", /^\/settings\/tech-taxonomy$/, async (m, body) => saveTechTaxonomy(body)],
-  ["GET", /^\/lookup-tax-id\/([^/]+)$/, async m => lookupTaxId(decodeURIComponent(m[1]))],
+  ["GET", /^\/lookup-tax-id\/([^/]+)$/, async m => fetchTaxIdFromFia(decodeURIComponent(m[1]))],
 
   ["GET", /^\/companies$/, async () =>
     unwrap(await sb.from("companies").select("*").order("updated_at", { ascending: false }))],

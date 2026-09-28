@@ -2,6 +2,6 @@
 // 千萬不要把 service_role / sb_secret_ 開頭的金鑰放進這裡。
 window.CRM_CONFIG = {
   SUPABASE_URL: "https://ybrwvnotpdygxmbkzixz.supabase.co",
-  SUPABASE_PUBLISHABLE_KEY: "請貼上 Supabase 後台 Settings → API Keys 的 Publishable key（sb_publishable_ 開頭）",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_nBrJL8OAEL8oMndegOfqoQ_qDTQi6aP",
   EMAIL_DOMAIN: "rdcrm.example.com", // 要跟 tools/create_auth_users.py 一致
 };

@@ -56,6 +56,64 @@ async function logout() {
   await signOutAndGoToLogin();
 }
 
+// ---------- 改密碼（先用目前密碼驗身分，再換新密碼） ----------
+
+const PASSWORD_MIN_LENGTH = 8;
+
+function openPasswordForm() {
+  openModal("改密碼", `
+    <div class="form-row"><label>目前密碼 *</label><input id="f-pw-current" type="password" autocomplete="current-password"></div>
+    <div class="form-row"><label>新密碼 *（至少 ${PASSWORD_MIN_LENGTH} 個字）</label><input id="f-pw-new" type="password" autocomplete="new-password"></div>
+    <div class="form-row"><label>再輸入一次新密碼 *</label><input id="f-pw-confirm" type="password" autocomplete="new-password"></div>
+    <p id="pw-error" class="form-error"></p>
+    <div class="form-actions">
+      <button class="btn-secondary" onclick="closeModal()">取消</button>
+      <button id="pw-save-btn" class="btn-primary" onclick="savePasswordChange()">儲存</button>
+    </div>
+  `);
+  document.getElementById("f-pw-current").focus();
+}
+
+async function savePasswordChange() {
+  const current = document.getElementById("f-pw-current").value;
+  const next = document.getElementById("f-pw-new").value;
+  const confirmPw = document.getElementById("f-pw-confirm").value;
+  const errBox = document.getElementById("pw-error");
+  const btn = document.getElementById("pw-save-btn");
+  errBox.textContent = "";
+
+  if (!current || !next || !confirmPw) { errBox.textContent = "三個欄位都要填"; return; }
+  if (next.length < PASSWORD_MIN_LENGTH) { errBox.textContent = `新密碼至少要 ${PASSWORD_MIN_LENGTH} 個字`; return; }
+  if (next !== confirmPw) { errBox.textContent = "兩次輸入的新密碼不一致"; return; }
+  if (next === current) { errBox.textContent = "新密碼不能跟目前密碼相同"; return; }
+
+  btn.disabled = true;
+  try {
+    const me = await requireMe();
+    const email = `${me.username}@${CRM_CONFIG.EMAIL_DOMAIN}`;
+    const verify = await sb.auth.signInWithPassword({ email, password: current });
+    if (verify.error) {
+      errBox.textContent = /rate|too many/i.test(verify.error.message)
+        ? "嘗試次數過多，請稍後再試"
+        : "目前密碼不正確";
+      return;
+    }
+    const { error } = await sb.auth.updateUser({ password: next });
+    if (error) {
+      errBox.textContent = error.code === "same_password" ? "新密碼不能跟目前密碼相同"
+        : error.code === "weak_password" ? "新密碼強度不足，請換一組較長的密碼"
+        : "更新失敗：" + error.message;
+      return;
+    }
+    closeModal();
+    alert("密碼已更新，下次登入請用新密碼。");
+  } catch (e) {
+    errBox.textContent = "連線錯誤，請稍後再試";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 function applySearch() {
   const q = SEARCH_QUERY.trim().toLowerCase();
   const bodyIdByView = { companies: "companies-body", contacts: "contacts-body", interactions: "interactions-body" };

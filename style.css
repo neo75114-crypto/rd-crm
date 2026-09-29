@@ -78,6 +78,12 @@ nav { display: flex; flex-direction: column; margin-top: 12px; flex: 1; }
   border-radius: 4px; padding: 4px 12px; font-size: 12px; cursor: pointer;
 }
 .btn-logout-light:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-password-light {
+  background: transparent; border: 1px solid var(--border); color: var(--text);
+  border-radius: 4px; padding: 4px 12px; font-size: 12px; cursor: pointer;
+}
+.btn-password-light:hover { background: var(--green); border-color: var(--green); color: #fff; }
+.form-error { color: var(--danger); font-size: 13px; min-height: 18px; margin: 4px 0 0; }
 
 #search-box {
   padding: 8px 12px;

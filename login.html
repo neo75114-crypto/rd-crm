@@ -1,76 +1,28 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PIDC RD-CRM 登入</title>
-<link rel="stylesheet" href="style.css?v=20260928">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PIDC RD-CRM 已搬家</title>
 <style>
-  .login-page { display:flex; align-items:center; justify-content:center; min-height:100vh; }
-  .login-card {
-    background: var(--surface); border: 2px solid var(--gold); border-radius: 10px;
-    padding: 40px; width: 320px; box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-  }
-  .login-card h1 { margin: 0 0 4px; font-size: 22px; color: var(--accent-ink); }
-  .login-card p.sub { margin: 0 0 24px; color: var(--muted); font-size: 13px; }
-  .login-card label { display:block; font-size: 13px; margin-bottom: 4px; color: var(--text); }
-  .login-card input {
-    width: 100%; padding: 8px 10px; margin-bottom: 16px; border: 1px solid var(--border);
-    border-radius: 6px; font-size: 14px; background: #fff;
-  }
-  .login-card button {
-    width: 100%; padding: 10px; background: var(--green); color: #fff; border: none;
-    border-radius: 6px; font-size: 15px; cursor: pointer;
-  }
-  .login-card button:hover { background: var(--sidebar-active); }
-  .login-error { color: var(--danger); font-size: 13px; margin-bottom: 12px; min-height: 16px; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: #f7f1e1; color: #3b2f1e; }
+  .card { max-width: 440px; margin: 16px; padding: 32px 28px; background: #fffaf0; border: 2px solid #d9b65c;
+          border-radius: 12px; text-align: center; }
+  h1 { margin: 0 0 12px; font-size: 22px; color: #a3351f; }
+  p { line-height: 1.7; margin: 8px 0; }
+  a.btn { display: inline-block; margin-top: 16px; padding: 10px 22px; background: #1f4d3a; color: #fff;
+          border-radius: 8px; text-decoration: none; font-weight: bold; }
+  .hint { font-size: 13px; color: #7a6a50; }
 </style>
 </head>
 <body>
-<div class="login-page">
-  <div class="login-card">
-    <h1>PIDC RD-CRM</h1>
-    <p class="sub">研發部客戶關係管理</p>
-    <div class="login-error" id="login-error"></div>
-    <form id="login-form">
-      <label>帳號</label>
-      <input type="text" id="username" autocomplete="username" required>
-      <label>密碼</label>
-      <input type="password" id="password" autocomplete="current-password" required>
-      <button type="submit">登入</button>
-    </form>
-  </div>
+<div class="card">
+  <h1>RD-CRM 已搬到新網址</h1>
+  <p>2026 年 12 月起，RD-CRM 改到新網址，資料已全部搬過去。</p>
+  <a class="btn" href="https://rd-crm.neo75114.workers.dev/">前往新版 RD-CRM</a>
+  <p class="hint">新網址：rd-crm.neo75114.workers.dev<br>登入方式改為輸入 Email 收驗證碼；尚未開通的同仁請洽 Nick。</p>
 </div>
-<script src="vendor/supabase-2.117.2.js"></script>
-<script src="config.js"></script>
-<script>
-const sb = supabase.createClient(CRM_CONFIG.SUPABASE_URL, CRM_CONFIG.SUPABASE_PUBLISHABLE_KEY, {
-  auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true },
-});
-
-document.getElementById('login-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const username = document.getElementById('username').value.trim().toLowerCase();
-  const password = document.getElementById('password').value;
-  const errBox = document.getElementById('login-error');
-  errBox.textContent = '';
-  try {
-    // 帳號照舊輸入 nick / hua / lee，背後換成 Supabase Auth 用的內部 email
-    const { error } = await sb.auth.signInWithPassword({
-      email: `${username}@${CRM_CONFIG.EMAIL_DOMAIN}`,
-      password,
-    });
-    if (error) {
-      errBox.textContent = /rate|too many/i.test(error.message)
-        ? '登入嘗試次數過多，請稍後再試'
-        : '帳號或密碼錯誤';
-      return;
-    }
-    window.location.href = 'index.html';
-  } catch (err) {
-    errBox.textContent = '連線錯誤，請稍後再試';
-  }
-});
-</script>
 </body>
 </html>
